@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Screening 2026-12-11</title>
+  <style>
+    :root {
+      --bg: #f7f8fa; --card-bg: #ffffff; --border: #e2e5ea; --text: #1c2330;
+      --muted: #6b7280; --flag-bg: #fff8e1; --flag-border: #f59e0b; --flag-text: #b45309;
+      --strikes-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0; background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    header.page, main, footer { max-width: 1100px; margin: 0 auto; padding: 1rem 1.25rem; }
+    header.page h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    header.page p { margin: 0; color: var(--muted); }
+    main {
+      display: grid; gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.1rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .card-head {
+      display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap;
+    }
+    .ticker { font-size: 1.2rem; }
+    .sector, .exchange { color: var(--muted); font-size: 0.82rem; }
+    .universe-badges { display: inline-flex; gap: 0.25rem; flex-wrap: wrap; }
+    .universe-badge {
+      background: #e2e5ea; color: #44505f; padding: 0.1rem 0.4rem;
+      border-radius: 4px; font-size: 0.7rem; font-weight: 600;
+    }
+    .badge {
+      margin-left: auto; padding: 0.15rem 0.55rem; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; color: #ffffff;
+    }
+    /* spec 10: color por régimen reemplaza color por tipo T */
+    .regime-uptrend { background: #16a34a; }   /* verde — alcista con soporte */
+    .regime-lateral { background: #6b7280; }   /* gris — rango */
+    .regime-downtrend { background: #ea580c; } /* rojo — bajista */
+    .regime-reversal { background: #ca8a04; }  /* amarillo — cambio de régimen */
+    .regime- { background: #4a5568; }          /* fallback (legacy / sin clasificar) */
+    .wheel-badge {
+      margin-left: 0.4rem; padding: 0.1rem 0.4rem; border-radius: 4px;
+      font-size: 0.7rem; font-weight: 600;
+      background: #fef3c7; color: #92400e;
+    }
+    .zone { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin: 0.75rem 0; }
+    .metric { display: flex; flex-direction: column; }
+    .metric .label {
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
+    }
+    .metric .value { font-weight: 600; }
+    .elements h4, .flags h4 { margin: 0.6rem 0 0.3rem; font-size: 0.85rem; }
+    .elements ul, .flags ul { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; }
+    .elements .more { color: var(--muted); list-style: none; margin-left: -1.1rem; }
+    .indicators { font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
+    .indicators div { margin: 0.15rem 0; }
+    .flags {
+      margin-top: 0.7rem; background: var(--flag-bg); border: 1px solid var(--flag-border);
+      border-radius: 8px; padding: 0.5rem 0.75rem;
+    }
+    .flags h4 { color: var(--flag-text); }
+    .momentum {
+      margin-top: 0.7rem; background: #eef1f5; border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.75rem;
+    }
+    .momentum h4 { margin: 0 0 0.3rem; font-size: 0.85rem; color: var(--muted); }
+    .momentum ul { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; }
+    .candles {
+      margin-top: 0.7rem; background: #eef1f5; border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.5rem 0.75rem;
+    }
+    .candles h4 { margin: 0 0 0.3rem; font-size: 0.85rem; color: var(--muted); }
+    .candles ul { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; }
+    .tier { margin: 0.2rem 0 0.05rem; }
+    .tier-stars { font-size: 1.3rem; letter-spacing: 1px; }
+    .tier-label { color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
+    .score-raw { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.3rem; }
+    .macro-banner {
+      max-width: 1100px; margin: 1rem auto; padding: 12px 16px;
+      background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px;
+    }
+    .macro-banner h2 { font-size: 1.1em; margin: 0 0 8px 0; }
+    .macro-banner ul { list-style: none; padding: 0; margin: 0; }
+    .macro-banner li { display: flex; gap: 12px; padding: 4px 0; align-items: center; flex-wrap: wrap; }
+    .macro-date { font-weight: 600; }
+    .macro-days { color: #856404; }
+    .macro-kind { padding: 2px 8px; border-radius: 4px; background: #ffc107; font-size: 0.85em; font-weight: 600; }
+    .macro-jurisdiction { padding: 1px 6px; border-radius: 3px; background: #f0f0f0; font-size: 0.85em; }
+    footer { color: var(--muted); font-size: 0.8rem; text-align: center; }
+    .card-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem;
+      margin-top: 0.75rem;
+      align-items: start;
+    }
+    .narrative { margin-bottom: 0.6rem; }
+    .narrative p {
+      margin: 0.3rem 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .narrative p strong:first-child { color: var(--text); }
+    .mini-chart {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+    }
+    .mini-chart svg {
+      width: 100%;
+      height: auto;
+      max-width: 480px;
+      color: var(--text);
+    }
+    .mini-chart .placeholder {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+    .strikes-banner {
+      margin-top: 0.8rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--strikes-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .strikes-banner .strikes-title {
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-right: 1rem;
+    }
+    .strikes-banner .strikes-list {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .strikes-banner .strike {
+      display: inline-flex;
+      gap: 0.4rem;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .strikes-banner .dot {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .strikes-banner .dot.aggressive { background: #dc2626; }
+    .strikes-banner .dot.natural { background: #f97316; }
+    .strikes-banner .dot.conservative { background: #16a34a; }
+    .strikes-banner .strike-anchor {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.78rem;
+      margin-left: 0.15rem;
+    }
+    .strikes-banner .yield-note {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-style: italic;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #13161c; --card-bg: #1b1f27; --border: #2a2f3a; --text: #e6e9ef;
+        --muted: #9aa3b2; --flag-bg: #2a2410; --flag-text: #fbbf24;
+        --strikes-bg: #232a36;
+      }
+    }
+    @media (max-width: 480px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .card-split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <h1>Screening 2026-12-11</h1>
+    <p>Universo: 1097 &middot; Pasan Paso 1: 40 &middot; Pasan Paso 2: 4</p>
+  </header>
+  
+  <main>
+    
+    <article class="card regime-downtrend">
+      <header class="card-head">
+        <strong class="ticker">ARES</strong>
+        
+        
+        <span class="universe-badges">
+          
+          <span class="universe-badge">sp500</span>
+          
+        </span>
+        
+        <span class="sector">Financial Services</span>
+        <span class="exchange">NYQ</span>
+        <span class="badge regime-downtrend">Downtrend: Doble piso en formación</span>
+      </header>
+
+      <div class="tier">
+        <span class="tier-stars">⭐⭐⭐</span>
+        <span class="tier-label">Sólida</span>
+      </div>
+      <div class="score-raw">Score crudo: 12.0</div>
+
+      <section class="zone">
+        <div class="metric">
+          <span class="label">Spot</span>
+          <span class="value">$129.74</span>
+        </div>
+        <div class="metric">
+          <span class="label">Zona</span>
+          <span class="value">[$123.34 - $123.86]</span>
+        </div>
+        <div class="metric">
+          <span class="label">Distancia</span>
+          <span class="value">4.5%</span>
+        </div>
+      </section>
+
+      <div class="card-split">
+        <div class="card-split-text">
+          
+          <section class="narrative">
+            <p><strong>Situación.</strong> ARES está en un contexto <strong>T2</strong> (pánico de mercado o spike de IV).</p>
+<p><strong>Zona.</strong> La zona detectada está en $123.34 – $123.86 (ancho 0.4%, compacta). Anclada en 2 elementos heavy: una resistencia rota previamente que ahora opera como soporte; la SMA200 como referencia institucional de largo plazo. El precio está a 4.5% del techo de la zona, dentro del rango operable.</p>
+<p><strong>Qué mirar.</strong> Si el precio cierra debajo del conservative ($107.50), conviene revisar la tesis. Sin eventos binarios ni macro en ventana — situación técnica limpia.</p>
+          </section>
+          
+
+          <section class="elements">
+            <h4>Elementos (3)</h4>
+            <ul>
+              
+              <li>POLARIDAD @ $123.46</li>
+              
+              <li>SMA200D @ $123.74</li>
+              
+              <li>HVN @ $123.55</li>
+              
+            </ul>
+          </section>
+
+          <section class="indicators">
+            <div>RSI_d: 46.8 &middot; RSI_w: 50.4 &middot; MACD: bajando_negativo &middot; Momentum: 0</div>
+            <div>PT: $148.19 (14.2%) &middot; Buy: 66.7% &middot; Downgrades: 0</div>
+          </section>
+        </div>
+
+        <div class="mini-chart">
+          
+          <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Precio últimos 6 meses con zona de soporte y strikes sugeridos">
+<rect x="28.0" y="118.0" width="424.0" height="2.1" fill="#fbbf24" fill-opacity="0.18"/>
+<line x1="28.0" x2="452.0" y1="133.1" y2="133.1" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="142.8" y2="142.8" stroke="#f97316" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="181.8" y2="181.8" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<polyline points="28.0,73.1 31.4,74.6 34.8,100.5 38.2,96.6 41.6,110.0 45.0,130.0 48.4,157.0 51.7,162.4 55.1,175.5 58.5,181.4 61.9,167.0 65.3,157.9 68.7,145.2 72.1,125.9 75.5,130.3 78.9,140.9 82.3,126.6 85.7,126.0 89.1,131.3 92.4,131.9 95.8,114.4 99.2,111.9 102.6,110.9 106.0,128.1 109.4,130.0 112.8,134.7 116.2,128.1 119.6,107.7 123.0,102.8 126.4,102.2 129.8,115.1 133.2,117.0 136.5,101.5 139.9,60.6 143.3,43.7 146.7,55.9 150.1,62.2 153.5,67.3 156.9,64.2 160.3,42.9 163.7,45.9 167.1,18.2 170.5,39.4 173.9,49.8 177.2,53.8 180.6,43.0 184.0,54.1 187.4,50.2 190.8,55.0 194.2,44.3 197.6,47.3 201.0,45.6 204.4,45.2 207.8,42.7 211.2,58.6 214.6,62.6 218.0,49.1 221.3,54.5 224.7,60.4 228.1,77.0 231.5,91.6 234.9,87.7 238.3,88.1 241.7,97.6 245.1,116.6 248.5,112.3 251.9,118.2 255.3,107.0 258.7,114.6 262.0,127.3 265.4,132.6 268.8,125.2 272.2,139.5 275.6,137.1 279.0,148.0 282.4,146.4 285.8,142.6 289.2,144.3 292.6,141.9 296.0,149.6 299.4,147.6 302.8,143.9 306.1,140.3 309.5,150.1 312.9,162.4 316.3,156.3 319.7,163.2 323.1,160.4 326.5,147.5 329.9,144.7 333.3,118.6 336.7,124.9 340.1,125.7 343.5,124.5 346.8,118.2 350.2,103.9 353.6,101.3 357.0,82.5 360.4,98.2 363.8,67.3 367.2,79.5 370.6,78.5 374.0,56.7 377.4,57.3 380.8,63.3 384.2,81.2 387.6,76.1 390.9,93.3 394.3,102.9 397.7,101.9 401.1,115.8 404.5,120.2 407.9,94.5 411.3,85.4 414.7,78.7 418.1,68.9 421.5,63.3 424.9,66.6 428.3,65.7 431.6,54.5 435.0,63.8 438.4,86.3 441.8,82.3 445.2,76.6 448.6,100.9 452.0,95.1" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.85"/>
+<circle cx="452.0" cy="95.1" r="3.5" fill="currentColor"/>
+<text x="2" y="18.0" font-size="8" fill="currentColor" opacity="0.55">$149.45</text>
+<text x="2" y="190.0" font-size="8" fill="currentColor" opacity="0.55">$107.50</text>
+<text x="28.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45">15 jun</text>
+<text x="452.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45" text-anchor="end">hoy</text>
+</svg>
+          
+        </div>
+      </div>
+
+      <section class="strikes-banner">
+        <div>
+          <span class="strikes-title">Strikes sugeridos</span>
+          <div class="strikes-list">
+            <span class="strike"><span class="dot aggressive"></span>Aggressive $120.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+            <span class="strike"><span class="dot natural"></span>Natural $117.50</span>
+            <span class="strike"><span class="dot conservative"></span>Conservative $107.50<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+          </div>
+        </div>
+        <span class="yield-note">verificar yield ≥1.5%/mes en broker</span>
+      </section>
+
+      
+
+      
+
+      
+    </article>
+    
+    <article class="card regime-downtrend">
+      <header class="card-head">
+        <strong class="ticker">AJG</strong>
+        
+        
+        <span class="universe-badges">
+          
+          <span class="universe-badge">sp500</span>
+          
+        </span>
+        
+        <span class="sector">Financial Services</span>
+        <span class="exchange">NYQ</span>
+        <span class="badge regime-downtrend">Downtrend: Doble piso confirmado</span>
+      </header>
+
+      <div class="tier">
+        <span class="tier-stars">⭐⭐⭐</span>
+        <span class="tier-label">Sólida</span>
+      </div>
+      <div class="score-raw">Score crudo: 10.3</div>
+
+      <section class="zone">
+        <div class="metric">
+          <span class="label">Spot</span>
+          <span class="value">$276.24</span>
+        </div>
+        <div class="metric">
+          <span class="label">Zona</span>
+          <span class="value">[$252.25 - $258.17]</span>
+        </div>
+        <div class="metric">
+          <span class="label">Distancia</span>
+          <span class="value">6.5%</span>
+        </div>
+      </section>
+
+      <div class="card-split">
+        <div class="card-split-text">
+          
+          <section class="narrative">
+            <p><strong>Situación.</strong> AJG está en un contexto <strong>T2</strong> (pánico de mercado o spike de IV).</p>
+<p><strong>Zona.</strong> La zona detectada está en $252.25 – $258.17 (ancho 2.3%, ajustada). Anclada en 2 elementos heavy: la SMA200 como referencia institucional de largo plazo; una resistencia rota previamente que ahora opera como soporte. El precio está a 6.5% del techo de la zona, dentro del rango operable.</p>
+<p><strong>Qué mirar.</strong> Si el precio cierra debajo del conservative ($230.00), conviene revisar la tesis. Sin eventos binarios ni macro en ventana — situación técnica limpia.</p>
+          </section>
+          
+
+          <section class="elements">
+            <h4>Elementos (5)</h4>
+            <ul>
+              
+              <li>POLARIDAD @ $256.60</li>
+              
+              <li>SMA200W @ $257.91</li>
+              
+              <li>EMA200D @ $254.40</li>
+              
+              <li>HVN @ $252.50</li>
+              
+              <li>GAP @ $255.13</li>
+              
+            </ul>
+          </section>
+
+          <section class="indicators">
+            <div>RSI_d: 45.6 &middot; RSI_w: 58.4 &middot; MACD: bajando_negativo &middot; Momentum: 0</div>
+            <div>PT: $302.26 (9.4%) &middot; Buy: 54.2% &middot; Downgrades: 1</div>
+          </section>
+        </div>
+
+        <div class="mini-chart">
+          
+          <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Precio últimos 6 meses con zona de soporte y strikes sugeridos">
+<rect x="28.0" y="85.5" width="424.0" height="11.6" fill="#fbbf24" fill-opacity="0.18"/>
+<line x1="28.0" x2="452.0" y1="101.5" y2="101.5" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="111.4" y2="111.4" stroke="#f97316" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="140.8" y2="140.8" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<polyline points="28.0,168.8 31.4,168.4 34.8,168.1 38.2,172.0 41.6,181.8 45.0,168.7 48.4,158.9 51.7,164.6 55.1,148.6 58.5,146.4 61.9,141.6 65.3,121.8 68.7,96.8 72.1,102.0 75.5,92.4 78.9,88.6 82.3,94.2 85.7,95.5 89.1,79.5 92.4,94.0 95.8,105.9 99.2,89.9 102.6,93.9 106.0,94.4 109.4,105.0 112.8,116.3 116.2,116.8 119.6,105.9 123.0,95.0 126.4,71.5 129.8,64.5 133.2,88.9 136.5,102.7 139.9,105.9 143.3,105.4 146.7,99.5 150.1,98.1 153.5,105.2 156.9,96.8 160.3,94.7 163.7,90.8 167.1,94.7 170.5,99.2 173.9,105.5 177.2,104.8 180.6,86.9 184.0,82.7 187.4,74.5 190.8,58.4 194.2,65.2 197.6,72.1 201.0,81.6 204.4,67.1 207.8,77.7 211.2,78.0 214.6,73.2 218.0,68.9 221.3,76.7 224.7,98.7 228.1,112.8 231.5,114.7 234.9,120.5 238.3,95.1 241.7,105.4 245.1,113.8 248.5,118.4 251.9,122.2 255.3,127.8 258.7,139.9 262.0,141.5 265.4,146.4 268.8,138.6 272.2,141.8 275.6,145.2 279.0,144.5 282.4,137.2 285.8,148.4 289.2,146.2 292.6,141.1 296.0,146.5 299.4,132.8 302.8,135.5 306.1,133.1 309.5,135.1 312.9,127.0 316.3,101.4 319.7,92.0 323.1,95.6 326.5,83.4 329.9,85.1 333.3,60.4 336.7,66.2 340.1,68.6 343.5,83.9 346.8,81.1 350.2,65.8 353.6,50.4 357.0,44.9 360.4,55.6 363.8,26.3 367.2,26.8 370.6,39.5 374.0,41.5 377.4,37.5 380.8,38.8 384.2,48.0 387.6,36.9 390.9,29.0 394.3,37.1 397.7,38.3 401.1,47.4 404.5,44.2 407.9,52.4 411.3,29.3 414.7,18.4 418.1,18.2 421.5,22.7 424.9,39.5 428.3,26.6 431.6,27.5 435.0,21.6 438.4,21.1 441.8,24.1 445.2,35.3 448.6,45.3 452.0,50.1" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.85"/>
+<circle cx="452.0" cy="50.1" r="3.5" fill="currentColor"/>
+<text x="2" y="18.0" font-size="8" fill="currentColor" opacity="0.55">$292.50</text>
+<text x="2" y="190.0" font-size="8" fill="currentColor" opacity="0.55">$209.08</text>
+<text x="28.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45">15 jun</text>
+<text x="452.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45" text-anchor="end">hoy</text>
+</svg>
+          
+        </div>
+      </div>
+
+      <section class="strikes-banner">
+        <div>
+          <span class="strikes-title">Strikes sugeridos</span>
+          <div class="strikes-list">
+            <span class="strike"><span class="dot aggressive"></span>Aggressive $250.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+            <span class="strike"><span class="dot natural"></span>Natural $245.00</span>
+            <span class="strike"><span class="dot conservative"></span>Conservative $230.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+          </div>
+        </div>
+        <span class="yield-note">verificar yield ≥1.5%/mes en broker</span>
+      </section>
+
+      
+
+      
+
+      
+    </article>
+    
+    <article class="card regime-reversal">
+      <header class="card-head">
+        <strong class="ticker">APP</strong>
+        
+        
+        <span class="universe-badges">
+          
+          <span class="universe-badge">nasdaq100</span>
+          
+          <span class="universe-badge">sp500</span>
+          
+        </span>
+        
+        <span class="sector">Communication Services</span>
+        <span class="exchange">NMS</span>
+        <span class="badge regime-reversal">Reversal: Doble piso confirmado</span>
+      </header>
+
+      <div class="tier">
+        <span class="tier-stars">⭐⭐⭐</span>
+        <span class="tier-label">Sólida</span>
+      </div>
+      <div class="score-raw">Score crudo: 10.1</div>
+
+      <section class="zone">
+        <div class="metric">
+          <span class="label">Spot</span>
+          <span class="value">$448.53</span>
+        </div>
+        <div class="metric">
+          <span class="label">Zona</span>
+          <span class="value">[$418.35 - $423.34]</span>
+        </div>
+        <div class="metric">
+          <span class="label">Distancia</span>
+          <span class="value">5.6%</span>
+        </div>
+      </section>
+
+      <div class="card-split">
+        <div class="card-split-text">
+          
+          <section class="narrative">
+            <p><strong>Situación.</strong> APP está en un contexto <strong>T2</strong> (pánico de mercado o spike de IV). MACD virando a positivo.</p>
+<p><strong>Zona.</strong> La zona detectada está en $418.35 – $423.34 (ancho 1.2%, compacta). Anclada en 2 elementos heavy: una resistencia rota previamente que ahora opera como soporte; el AVWAP desde el último pivot bajo como precio promedio de acumulación reciente. El precio está a 5.6% del techo de la zona, dentro del rango operable.</p>
+<p><strong>Qué mirar.</strong> Si el precio cierra debajo del conservative ($340.00), conviene revisar la tesis. Sin eventos binarios ni macro en ventana — situación técnica limpia.</p>
+          </section>
+          
+
+          <section class="elements">
+            <h4>Elementos (4)</h4>
+            <ul>
+              
+              <li>POLARIDAD @ $418.77</li>
+              
+              <li>AVWAP_pivot_low @ $420.60</li>
+              
+              <li>SMA50W @ $419.51</li>
+              
+              <li>AVWAP_52w_high @ $422.92</li>
+              
+            </ul>
+          </section>
+
+          <section class="indicators">
+            <div>RSI_d: 66.9 &middot; RSI_w: 57.7 &middot; MACD: subiendo_positivo &middot; Momentum: 1</div>
+            <div>PT: $470.22 (4.8%) &middot; Buy: 82.9% &middot; Downgrades: 0</div>
+          </section>
+        </div>
+
+        <div class="mini-chart">
+          
+          <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Precio últimos 6 meses con zona de soporte y strikes sugeridos">
+<rect x="28.0" y="87.0" width="424.0" height="2.4" fill="#fbbf24" fill-opacity="0.18"/>
+<line x1="28.0" x2="452.0" y1="93.5" y2="93.5" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="103.2" y2="103.2" stroke="#f97316" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="127.5" y2="127.5" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<polyline points="28.0,39.5 31.4,42.2 34.8,59.6 38.2,64.4 41.6,64.5 45.0,65.7 48.4,66.7 51.7,76.0 55.1,60.8 58.5,50.2 61.9,42.2 65.3,18.2 68.7,36.5 72.1,28.3 75.5,36.0 78.9,38.8 82.3,39.7 85.7,46.2 89.1,77.5 92.4,74.5 95.8,72.7 99.2,81.5 102.6,86.4 106.0,86.3 109.4,84.4 112.8,92.2 116.2,98.9 119.6,102.2 123.0,92.1 126.4,89.5 129.8,98.6 133.2,96.4 136.5,100.3 139.9,95.3 143.3,88.7 146.7,89.7 150.1,129.6 153.5,124.2 156.9,128.0 160.3,137.9 163.7,145.2 167.1,140.8 170.5,139.5 173.9,141.2 177.2,143.5 180.6,141.8 184.0,142.7 187.4,144.2 190.8,147.7 194.2,141.9 197.6,143.1 201.0,140.9 204.4,138.4 207.8,141.1 211.2,141.3 214.6,137.7 218.0,140.4 221.3,137.0 224.7,141.2 228.1,144.5 231.5,140.0 234.9,135.3 238.3,130.3 241.7,131.7 245.1,134.1 248.5,136.5 251.9,143.1 255.3,132.3 258.7,133.0 262.0,139.6 265.4,140.9 268.8,141.8 272.2,143.0 275.6,144.3 279.0,151.7 282.4,156.1 285.8,162.5 289.2,155.8 292.6,157.3 296.0,156.1 299.4,156.7 302.8,158.2 306.1,161.2 309.5,160.5 312.9,165.4 316.3,157.1 319.7,163.5 323.1,162.0 326.5,160.4 329.9,162.6 333.3,164.4 336.7,166.4 340.1,166.1 343.5,165.1 346.8,166.5 350.2,169.0 353.6,181.8 357.0,181.6 360.4,173.5 363.8,160.8 367.2,119.7 370.6,102.6 374.0,93.5 377.4,100.5 380.8,96.0 384.2,101.4 387.6,93.9 390.9,90.9 394.3,98.8 397.7,102.7 401.1,108.5 404.5,123.5 407.9,111.0 411.3,107.5 414.7,108.6 418.1,98.7 421.5,94.0 424.9,84.8 428.3,87.4 431.6,97.9 435.0,104.4 438.4,103.7 441.8,82.1 445.2,80.3 448.6,79.6 452.0,74.7" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.85"/>
+<circle cx="452.0" cy="74.7" r="3.5" fill="currentColor"/>
+<text x="2" y="18.0" font-size="8" fill="currentColor" opacity="0.55">$564.61</text>
+<text x="2" y="190.0" font-size="8" fill="currentColor" opacity="0.55">$228.50</text>
+<text x="28.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45">15 jun</text>
+<text x="452.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45" text-anchor="end">hoy</text>
+</svg>
+          
+        </div>
+      </div>
+
+      <section class="strikes-banner">
+        <div>
+          <span class="strikes-title">Strikes sugeridos</span>
+          <div class="strikes-list">
+            <span class="strike"><span class="dot aggressive"></span>Aggressive $410.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+            <span class="strike"><span class="dot natural"></span>Natural $390.00</span>
+            <span class="strike"><span class="dot conservative"></span>Conservative $340.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+          </div>
+        </div>
+        <span class="yield-note">verificar yield ≥1.5%/mes en broker</span>
+      </section>
+
+      
+
+      
+
+      
+    </article>
+    
+    <article class="card regime-downtrend">
+      <header class="card-head">
+        <strong class="ticker">BR</strong>
+        
+        
+        <span class="universe-badges">
+          
+          <span class="universe-badge">sp500</span>
+          
+        </span>
+        
+        <span class="sector">Technology</span>
+        <span class="exchange">NYQ</span>
+        <span class="badge regime-downtrend">Downtrend: Doble piso confirmado</span>
+      </header>
+
+      <div class="tier">
+        <span class="tier-stars">⭐⭐</span>
+        <span class="tier-label">Borderline</span>
+      </div>
+      <div class="score-raw">Score crudo: 8.1</div>
+
+      <section class="zone">
+        <div class="metric">
+          <span class="label">Spot</span>
+          <span class="value">$196.97</span>
+        </div>
+        <div class="metric">
+          <span class="label">Zona</span>
+          <span class="value">[$186.72 - $190.60]</span>
+        </div>
+        <div class="metric">
+          <span class="label">Distancia</span>
+          <span class="value">3.2%</span>
+        </div>
+      </section>
+
+      <div class="card-split">
+        <div class="card-split-text">
+          
+          <section class="narrative">
+            <p><strong>Situación.</strong> BR está en un contexto <strong>T2</strong> (pánico de mercado o spike de IV). MACD virando a positivo.</p>
+<p><strong>Zona.</strong> La zona detectada está en $186.72 – $190.60 (ancho 2.1%, ajustada). Anclada en 2 elementos heavy: una resistencia rota previamente que ahora opera como soporte; el AVWAP desde earnings como precio promedio de acumulación reciente. El precio está a 3.2% del techo de la zona, dentro del rango operable.</p>
+<p><strong>Qué mirar.</strong> Si el precio cierra debajo del conservative ($170.00), conviene revisar la tesis. Sin eventos binarios ni macro en ventana — situación técnica limpia.</p>
+          </section>
+          
+
+          <section class="elements">
+            <h4>Elementos (4)</h4>
+            <ul>
+              
+              <li>POLARIDAD @ $186.91</li>
+              
+              <li>POLARIDAD @ $189.00</li>
+              
+              <li>AVWAP_earnings @ $188.64</li>
+              
+              <li>AVWAP_pivot_low @ $190.41</li>
+              
+            </ul>
+          </section>
+
+          <section class="indicators">
+            <div>RSI_d: 64.2 &middot; RSI_w: 61.4 &middot; MACD: subiendo_positivo &middot; Momentum: 1</div>
+            <div>PT: $213.70 (8.5%) &middot; Buy: 54.5% &middot; Downgrades: 0</div>
+          </section>
+        </div>
+
+        <div class="mini-chart">
+          
+          <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Precio últimos 6 meses con zona de soporte y strikes sugeridos">
+<rect x="28.0" y="35.1" width="424.0" height="10.3" fill="#fbbf24" fill-opacity="0.18"/>
+<line x1="28.0" x2="452.0" y1="50.0" y2="50.0" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="63.3" y2="63.3" stroke="#f97316" stroke-width="1.2" stroke-dasharray="3 3"/>
+<line x1="28.0" x2="452.0" y1="89.9" y2="89.9" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<polyline points="28.0,162.3 31.4,159.4 34.8,170.7 38.2,176.1 41.6,179.7 45.0,179.5 48.4,169.4 51.7,179.6 55.1,175.2 58.5,181.8 61.9,177.8 65.3,167.2 68.7,159.2 72.1,157.0 75.5,146.8 78.9,150.9 82.3,150.2 85.7,149.8 89.1,140.3 92.4,153.7 95.8,150.0 99.2,135.0 102.6,143.3 106.0,143.0 109.4,156.4 112.8,158.7 116.2,158.0 119.6,146.0 123.0,135.7 126.4,121.3 129.8,118.6 133.2,130.4 136.5,132.6 139.9,123.6 143.3,94.1 146.7,107.4 150.1,103.9 153.5,99.2 156.9,80.9 160.3,88.0 163.7,91.8 167.1,84.0 170.5,87.2 173.9,95.7 177.2,90.3 180.6,73.9 184.0,67.3 187.4,57.5 190.8,48.8 194.2,50.5 197.6,59.1 201.0,55.1 204.4,53.6 207.8,57.0 211.2,62.3 214.6,68.5 218.0,66.2 221.3,82.2 224.7,93.6 228.1,95.0 231.5,94.6 234.9,95.9 238.3,78.2 241.7,89.2 245.1,97.6 248.5,105.0 251.9,108.2 255.3,104.2 258.7,108.5 262.0,107.3 265.4,109.4 268.8,106.5 272.2,108.7 275.6,114.0 279.0,113.6 282.4,113.4 285.8,124.7 289.2,118.9 292.6,120.1 296.0,116.2 299.4,102.6 302.8,102.0 306.1,99.5 309.5,94.1 312.9,94.5 316.3,79.0 319.7,76.3 323.1,76.3 326.5,63.3 329.9,67.8 333.3,47.0 336.7,54.6 340.1,60.4 343.5,71.1 346.8,71.4 350.2,68.3 353.6,66.5 357.0,52.1 360.4,53.3 363.8,38.6 367.2,26.3 370.6,35.7 374.0,30.5 377.4,28.8 380.8,29.1 384.2,32.8 387.6,30.2 390.9,22.8 394.3,40.5 397.7,50.3 401.1,58.2 404.5,59.6 407.9,58.5 411.3,50.7 414.7,44.3 418.1,45.3 421.5,50.8 424.9,61.6 428.3,57.6 431.6,66.2 435.0,61.7 438.4,45.4 441.8,19.3 445.2,20.4 448.6,24.6 452.0,18.2" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.85"/>
+<circle cx="452.0" cy="18.2" r="3.5" fill="currentColor"/>
+<text x="2" y="18.0" font-size="8" fill="currentColor" opacity="0.55">$196.97</text>
+<text x="2" y="190.0" font-size="8" fill="currentColor" opacity="0.55">$135.44</text>
+<text x="28.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45">15 jun</text>
+<text x="452.0" y="199.0" font-size="8" fill="currentColor" opacity="0.45" text-anchor="end">hoy</text>
+</svg>
+          
+        </div>
+      </div>
+
+      <section class="strikes-banner">
+        <div>
+          <span class="strikes-title">Strikes sugeridos</span>
+          <div class="strikes-list">
+            <span class="strike"><span class="dot aggressive"></span>Aggressive $185.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+            <span class="strike"><span class="dot natural"></span>Natural $180.00</span>
+            <span class="strike"><span class="dot conservative"></span>Conservative $170.00<span class="strike-anchor">(debajo del piso de la zona)</span></span>
+          </div>
+        </div>
+        <span class="yield-note">verificar yield ≥1.5%/mes en broker</span>
+      </section>
+
+      
+
+      
+
+      
+      <section class="candles">
+        <h4>Confirmación por velas (informativo)</h4>
+        <ul>
+          
+          <li>Reclamo de cuerpo (morning star)</li>
+          
+        </ul>
+      </section>
+      
+    </article>
+    
+  </main>
+  <footer>
+    Generado: 2026-12-11T23:46:02 &middot; puts-screener v0.1
+  </footer>
+</body>
+</html>
